@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de gestion de pedidos del restaurante</title>
+  <style>
+
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      background-color: #ffffff;
+      color: #000000;
+      margin: 0;
+      padding: 20px 30px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+    .descripcion {
+      font-size: 0.8rem;
+      color: #444;
+      margin-bottom: 18px;
+    }
+
+    /* campos del formulario */
+    .campo-grupo {
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .campo-grupo label {
+      font-size: 0.9rem;
+      min-width: 130px;
+    }
+
+    .campo-grupo input,
+    .campo-grupo select {
+      border: 1px solid #aaa;
+      padding: 4px 6px;
+      font-size: 0.85rem;
+      border-radius: 2px;
+      width: 200px;
+    }
+
+    /* tabla del menu */
+    .menu-titulo {
+      margin-top: 16px;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    table.menu-tabla {
+      border-collapse: collapse;
+      width: 480px;
+      margin-bottom: 16px;
+    }
+
+    table.menu-tabla th {
+      background-color: #f0f0f0;
+      border: 1px solid #ccc;
+      padding: 5px 10px;
+      text-align: left;
+      font-size: 0.82rem;
+    }
+
+    table.menu-tabla td {
+      border: 1px solid #ccc;
+      padding: 5px 10px;
+      font-size: 0.82rem;
+    }
+
+    /* botones de cantidad */
+    .btn-cant {
+      background-color: #1e90ff;
+      color: white;
+      border: none;
+      width: 22px;
+      height: 22px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      cursor: pointer;
+      border-radius: 2px;
+      margin: 0 4px;
+    }
+
+    .btn-cant:hover {
+      background-color: #1070cc;
+    }
+
+    /* botones del flujo */
+    .botones-flujo {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .btn-accion {
+      background-color: #1e90ff;
+      color: white;
+      border: none;
+      padding: 7px 16px;
+      font-size: 0.85rem;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .btn-accion:hover:not(:disabled) {
+      background-color: #1070cc;
+    }
+
+    .btn-accion:disabled {
+      background-color: #1e90ff;
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* info del pedido activo */
+    .info-pedido {
+      font-size: 0.82rem;
+      margin-bottom: 12px;
+      color: #333;
+    }
+
+    /* caja del registro */
+    .registro-titulo {
+      font-weight: bold;
+      font-size: 0.9rem;
+      margin-bottom: 6px;
+    }
+
+    #registro-eventos {
+      border: 1px solid #ccc;
+      width: 100%;
+      max-width: 700px;
+      height: 160px;
+      overflow-y: auto;
+      padding: 8px;
+      font-size: 0.78rem;
+      color: #222;
+      background-color: #fafafa;
+    }
+
+    .log-linea {
+      margin: 2px 0;
+    }
+
+    /* boleta */
+    #boleta-box {
+      display: none;
+      margin-top: 16px;
+      border: 1px solid #ccc;
+      padding: 12px;
+      max-width: 480px;
+      font-size: 0.82rem;
+    }
+
+    table.boleta-tabla {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 8px 0;
+    }
+
+    table.boleta-tabla th,
+    table.boleta-tabla td {
+      border: 1px solid #ccc;
+      padding: 4px 8px;
+      font-size: 0.78rem;
+    }
+
+    table.boleta-tabla th {
+      background-color: #f0f0f0;
+    }
+
+  </style>
+</head>
+<body>
+
+  <h1>Sistema de gestion de pedidos del restaurante</h1>
+  <p class="descripcion">
+    Complete los datos del cliente, seleccione un producto y siga el flujo del proceso:
+    1) Solicitar pedido, 2) Elaborar pedido, 3) Solicitar cuenta, 4) Pagar pedido.
+  </p>
+
+  <!-- datos del cliente -->
+  <div class="campo-grupo">
+    <label for="input-nombre">Nombre del cliente:</label>
+    <input type="text" id="input-nombre" placeholder="Ingrese el nombre del cliente" />
+  </div>
+
+  <div class="campo-grupo">
+    <label for="select-mesa">Numero de mesa:</label>
+    <select id="select-mesa">
+      <option value="1">Mesa 1</option>
+      <option value="2">Mesa 2</option>
+      <option value="3">Mesa 3</option>
+      <option value="4">Mesa 4</option>
+      <option value="5">Mesa 5</option>
+      <option value="6">Mesa 6</option>
+      <option value="7">Mesa 7</option>
+      <option value="8">Mesa 8</option>
+      <option value="9">Mesa 9</option>
+      <option value="10">Mesa 10</option>
+    </select>
+  </div>
+
+  <!-- menu de platos -->
+  <p class="menu-titulo">Seleccione los platos:</p>
+  <table class="menu-tabla">
+    <thead>
+      <tr>
+        <th>Plato</th>
+        <th>Precio</th>
+        <th>Cantidad</th>
+      </tr>
+    </thead>
+    <tbody id="lista-platos">
+      <!-- se llena desde index.ts -->
+    </tbody>
+  </table>
+
+  <!-- info del pedido activo -->
+  <div class="info-pedido">
+    Pedido activo: <span id="pedido-actual">---</span>
+  </div>
+
+  <!-- botones del proceso -->
+  <div class="botones-flujo">
+    <button class="btn-accion" id="btn-solicitar">Solicitar pedido</button>
+    <button class="btn-accion" id="btn-elaborar">Elaborar pedido</button>
+    <button class="btn-accion" id="btn-listo">Pedido listo</button>
+    <button class="btn-accion" id="btn-cuenta">Solicitar cuenta</button>
+    <button class="btn-accion" id="btn-pagar">Pagar pedido</button>
+    <button class="btn-accion" id="btn-nuevo">Nuevo pedido</button>
+  </div>
+
+  <!-- registro de eventos -->
+  <div class="registro-titulo">Registro de eventos</div>
+  <div id="registro-eventos"></div>
+
+  <!-- boleta -->
+  <div id="boleta-box"></div>
+
+  <script type="module" src="dist/index.js"></script>
+
+</body>
+</html>
